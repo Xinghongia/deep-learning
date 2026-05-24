@@ -1,0 +1,15 @@
+# 虚拟环境
+.venv/
+
+# 数据集
+data/
+
+# 结果图片
+*.png
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
