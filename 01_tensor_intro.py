@@ -44,27 +44,72 @@ print(f"randint(0,10):\n{r3}\n")
 # ─── 2. 张量运算 ─────────────────────────────────────────
 print("═══ 张量运算 ═══")
 
+# 逐元素运算（对应位置相加/乘）
 x = torch.tensor([1, 2, 3])
 y = torch.tensor([4, 5, 6])
+print(f"逐元素加: {x + y}")
+print(f"逐元素乘: {x * y}")
 
-print(f"加: {x + y}")
-print(f"减: {x - y}")
-print(f"乘（逐元素）: {x * y}")
-print(f"点积: {torch.dot(x, y)}")
-print(f"矩阵乘法: {torch.matmul(x.float(), y.float())}")
-print(f"求和: {x.sum()}, 均值: {x.float().mean()}\n")
+# 矩阵乘法（深度学习最核心的运算）
+# 两个二维矩阵相乘: [m×n] @ [n×p] = [m×p]
+a = torch.tensor([[1, 2], [3, 4]])    # 2×2
+b = torch.tensor([[5, 6], [7, 8]])    # 2×2
+c = torch.matmul(a, b)                # 等价于 a @ b
+print(f"\n矩阵乘法 a @ b:\n{a} @\n{b} =\n{c}")
+
+# 批量矩阵乘法（实际项目天天用）
+# 一批 3 个样本，每个是 2×4 的矩阵
+batch = torch.randn(3, 2, 4)
+weight = torch.randn(4, 3)
+out = torch.matmul(batch, weight)     # [3,2,4] @ [4,3] → [3,2,3]
+print(f"\n批量矩阵乘法: {batch.shape} @ {weight.shape} → {out.shape}")
+
+# 广播机制（不同形状自动扩展计算）
+base = torch.tensor([[1], [2], [3], [4]])  # 4×1
+add = torch.tensor([10, 20, 30])            # 1×3
+result = base + add                         # 4×1 + 1×3 → 4×3
+print(f"\n广播机制:")
+print(f"  {base.shape} + {add.shape} → {result.shape}")
+print(f"  4×1  +  1×3  →  4×3（自动扩展到相同形状再相加）")
+
+# 沿指定维度归约
+m = torch.arange(12).reshape(3, 4)
+print(f"\n沿维度归约:")
+print(f"  矩阵:\n{m}")
+print(f"  按行求和（dim=0）: {m.sum(dim=0)}")  # 每一列求和
+print(f"  按列求和（dim=1）: {m.sum(dim=1)}")  # 每一行求和
+print(f"  全局均值: {m.float().mean():.2f}")
 
 # ─── 3. 形状操作 ─────────────────────────────────────────
 print("═══ 形状操作 ═══")
 
 m = torch.arange(12)  # [0,1,2,...,11]
-print(f"原始: {m}")
+print(f"原始: {m}, shape: {m.shape}")
 
-m_reshaped = m.reshape(3, 4)
-print(f"reshape(3,4):\n{m_reshaped}")
+# reshape / view — 变形（view要求内存连续，reshape自适应）
+r1 = m.reshape(3, 4)
+r2 = m.view(3, 4)
+print(f"reshape(3,4):\n{r1}")
+print(f"view(3,4)  :\n{r2}")
 
-m_transposed = m_reshaped.T
-print(f"转置:\n{m_transposed}")
+# transpose / permute — 交换维度
+# transpose: 交换两个指定维度
+# permute:  自由排列所有维度
+t = m.reshape(3, 4).transpose(0, 1)     # 3×4 → 4×3
+print(f"\ntranspose(0,1) 3×4→4×3:\n{t}")
+
+img = torch.randn(3, 28, 28)             # 模拟图片 [C, H, W]
+p = img.permute(1, 2, 0)                 # [C,H,W] → [H,W,C]
+print(f"permute  [C,H,W]→[H,W,C]: {img.shape} → {p.shape}")
+
+# squeeze / unsqueeze — 压缩/展开维度
+x = torch.randn(1, 3, 1, 28)             # 维度1的位置是多余的
+print(f"\nsqueeze/unsqueeze:")
+print(f"  原始: {x.shape}")
+print(f"  squeeze(0): {x.squeeze(0).shape}")    # 去掉第0维
+print(f"  squeeze(2): {x.squeeze(2).shape}")    # 去掉第2维
+print(f"  squeeze():  {x.squeeze().shape}")     # 去掉所有长度为1的维
+print(f"  unsqueeze(0): {torch.randn(3).unsqueeze(0).shape}")  # 加一维
 
 # ─── 4. NumPy 互转 ──────────────────────────────────────
 print("═══ NumPy 互转 ═══")
